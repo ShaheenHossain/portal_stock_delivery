@@ -3,7 +3,7 @@
     'version': '17.0.1.0.0',
     'summary': 'Show delivery orders in portal and allow PDF download',
     'category': 'Website',
-    'author': 'ChatGPT',
+    'author': 'Eagle ERP',
     'license': 'LGPL-3',
     'depends': ['base', 'portal', 'website', 'stock', 'sale', 'l10n_din5008_stock'],
     'data': [
