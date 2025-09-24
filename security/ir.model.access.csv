@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_stock_picking_portal,access_stock_picking_portal,stock.model_stock_picking,base.group_portal,1,0,0,0
+access_portal_stock_move,access.portal.stock.move,stock.model_stock_move,base.group_portal,1,0,0,0
+access_portal_stock_move_line,access.portal.stock.move.line,stock.model_stock_move_line,base.group_portal,1,0,0,0
+access_portal_product_product,access.portal.product.product,product.model_product_product,base.group_portal,1,0,0,0
+access_portal_product_template,access.portal.product.template,product.model_product_template,base.group_portal,1,0,0,0

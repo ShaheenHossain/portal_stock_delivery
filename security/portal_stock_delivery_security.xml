@@ -1,0 +1,26 @@
+<odoo>
+
+    <record id="rule_portal_stock_delivery" model="ir.rule">
+        <field name="name">Portal User: Own Pickings</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+        <field name="domain_force">[('partner_id','=',user.partner_id.id)]</field>
+    </record>
+
+
+    <record id="rule_portal_product_product" model="ir.rule">
+        <field name="name">Portal User: Saleable Products</field>
+        <field name="model_id" ref="product.model_product_product"/>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+        <field name="domain_force">[('sale_ok', '=', True)]</field>
+    </record>
+
+    <record id="rule_portal_product_template" model="ir.rule">
+        <field name="name">Portal User: Saleable Product Templates</field>
+        <field name="model_id" ref="product.model_product_template"/>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+        <field name="domain_force">[('sale_ok', '=', True)]</field>
+    </record>
+
+
+</odoo>

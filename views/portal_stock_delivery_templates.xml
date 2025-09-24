@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+
+
+<template id="portal_my_home_delivery" name="Portal Guest: My Guest"
+          inherit_id="portal.portal_my_home" customize_show="True" priority="10">
+    <xpath expr="//div[@class='o_portal_my_home']" position="inside">
+        <div class="content-column" style="margin-top:20px;"> <!-- 👈 Added space -->
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/stock/static/description/icon.png'"/>
+                <t t-set="title">Delivery Slip</t>
+                <t t-set="text">Delivery Slip</t>
+                <t t-set="url" t-value="'/my/delivery_orders'"/>
+                <t t-set="config_card" t-value="True"/>
+                <t t-set="class" t-value="'custom-portal-button'"/>
+                <t t-set="placeholder_count" t-value="'delivery_slip_count'"/>
+            </t>
+        </div>
+    </xpath>
+</template>
+
+
+
+<!--
+
+
+    &lt;!&ndash; Add "My Delivery Orders" link to portal home &ndash;&gt;
+    <template id="portal_my_home_delivery" inherit_id="portal.portal_my_home" name="Portal: Delivery Orders Link">
+        		<xpath expr="//div[@class='o_portal_my_home']" position="inside">
+
+&lt;!&ndash;        <xpath expr="//div[contains(@class,'o_portal_my_home')]" position="inside">&ndash;&gt;
+            <div class="content-column">
+                <a t-attf-href="/my/delivery_orders" class="list-group-item list-group-item-action">
+                    <img src="/stock/static/description/icon.png" class="me-2" style="width:20px; height:20px;" alt="Delivery Slip Icon"/>
+                    <span>Delivery Slip</span>
+
+                </a>
+            </div>
+        </xpath>
+    </template>
+-->
+
+    <!--
+        <template id="portal_my_home_delivery_slip" inherit_id="portal.portal_my_home" priority="30">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/stock/static/description/icon.png'"/>
+                <t t-set="title">My Delivery Slips</t>
+                <t t-set="url" t-value="'/my/delivery_slips'"/>
+                <t t-set="text">Follow, download or print your delivery slips</t>
+                <t t-set="placeholder_count" t-value="'delivery_slip_count'"/>
+            </t>
+        </xpath>
+    </template>-->
+
+    <!-- List page -->
+    <template id="portal_stock_delivery_orders_page" name="Portal: Delivery Orders Page">
+        <t t-call="portal.portal_layout">
+            <t t-set="title">Delivery Slips</t>
+            <div class="container mt-4">
+                <h3>My Delivery Orders</h3>
+                <div class="table-responsive mt-3">
+                    <table class="table table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th>Reference</th>
+                                <th>Scheduled Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="delivery_orders" t-as="order">
+                                <tr>
+                                    <td>
+                                        <a t-att-href="'/my/delivery_orders/%s' % order.id">
+                                            <t t-esc="order.name"/>
+                                        </a>
+                                    </td>
+                                    <td><span t-esc="order.scheduled_date"/></td>
+                                    <td><span t-esc="order.state"/></td>
+                                    <td>
+                                        <a t-att-href="'/my/delivery_orders/%s/pdf' % order.id"
+                                           class="btn btn-sm btn-primary" target="_blank">
+                                            Download PDF
+                                        </a>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Detail page -->
+    <template id="portal_stock_delivery_order_detail" name="Portal: Delivery Order Detail">
+        <t t-call="portal.portal_layout">
+            <t t-set="title">Delivery Order <t t-esc="picking.name"/></t>
+            <div class="container mt-4">
+                <h3>Delivery Order <t t-esc="picking.name"/></h3>
+                <p><b>Scheduled Date:</b> <t t-esc="picking.scheduled_date"/></p>
+                <p><b>Status:</b> <t t-esc="picking.state"/></p>
+
+                <h5>Products</h5>
+                <ul>
+                    <t t-foreach="picking.move_ids_without_package" t-as="line">
+                        <li>
+                            <t t-esc="line.product_id.display_name"/>:
+                            <t t-esc="line.product_uom_qty"/> <t t-esc="line.product_uom.name"/>
+                        </li>
+                    </t>
+                </ul>
+
+                <a t-att-href="'/my/delivery_orders/%s/pdf' % picking.id"
+                   class="btn btn-primary mt-2" target="_blank">
+                    Download PDF
+                </a>
+            </div>
+        </t>
+    </template>
+
+    <!-- PDF Template Override -->
+    <template id="report_delivery_document_custom" inherit_id="stock.report_delivery_document">
+        <xpath expr="//tbody" position="replace">
+            <tbody>
+                <!-- Use move_ids_without_package if present, else move_line_ids -->
+                <t t-if="o.move_ids_without_package">
+                    <t t-foreach="o.move_ids_without_package" t-as="line">
+                        <tr>
+                            <td><span t-esc="line.product_id.display_name"/></td>
+                            <td class="text-center"><span t-esc="line.product_uom_qty"/></td>
+                            <td class="text-center"><span t-esc="line.product_uom.name"/></td>
+                        </tr>
+                    </t>
+                </t>
+                <t t-elif="o.move_line_ids">
+                    <t t-foreach="o.move_line_ids" t-as="line">
+                        <tr>
+                            <td><span t-esc="line.product_id.display_name"/></td>
+                            <td class="text-center"><span t-esc="line.qty_done"/></td>
+                            <td class="text-center"><span t-esc="line.product_uom_id.name"/></td>
+                        </tr>
+                    </t>
+                </t>
+            </tbody>
+        </xpath>
+    </template>
+
+</odoo>
